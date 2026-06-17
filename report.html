@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Issue</title>
+    <style>
+        body{
+             background-color: #f4f4f4;
+             text-align: center;
+        }
+        header{
+                       text-align: center;
+            background-color: rgb(134, 189, 244);
+            padding: 10px;
+            color: white;
+        }
+        button{
+            background-color: rgb(66, 66, 253);
+            padding: 10px;
+            margin: 15px;
+            border-radius: 5px;
+            color: white;
+            width: 200px;
+        }
+        form{
+            text-align: center;
+            padding: 30px;
+        }
+        input,select,textarea{
+            width: 30%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        label{
+            text-align: justify;
+        }
+
+        .form-container{
+    width: 600px;
+    margin: 40px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+        footer{
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: 150px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+    <h1>Report an Issue</h1>
+    </header>
+
+    <div class="form-container">
+    <form>
+        <label>Name:</label>
+        <input type="text" id ="name" placeholder="Enter your Name"><br><br>
+        
+        <label>Issue Type:</label>
+        <select id="issue">
+            <option>Pothole</option>
+            <option>Garbage</option>
+            <option>Street Light</option>
+            <option>Water Leakage</option>
+        </select><br><br>
+        
+        <label>Location:</label>
+        <input type="text" id="location" placeholder="Issue Location"><br><br>
+        
+        <label> Description:</label>
+          <input type="text" id="description" placeholder="Description about Issue"><br><br>
+
+          <label>Upload Image:</label>
+<input type="file" id="image"><br><br>
+        <button type="button" onclick="submitIssue()">Submit Issue</button>
+    </form>
+    </div>
+
+    <a href="index.html">
+    <button type="button">Back to Home</button>
+</a>
+ <footer>
+        <p>© 2026 Civic Issue Reporting System</p>
+    </footer>
+
+   <script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc
+}
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCYB8R5Lu6upj62-L_tv1-1p30eGdSMe-k",
+  authDomain: "civic-issue-reporting-sy-43eba.firebaseapp.com",
+  projectId: "civic-issue-reporting-sy-43eba",
+  storageBucket: "civic-issue-reporting-sy-43eba.firebasestorage.app",
+  messagingSenderId: "572406117908",
+  appId: "1:572406117908:web:e0c33333c32e7649d01901",
+  measurementId: "G-PLHY6M7FC0"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.submitIssue = async function(){
+
+    let name = document.getElementById("name").value.trim();
+    let issue = document.getElementById("issue").value;
+    let location = document.getElementById("location").value.trim();
+    let description = document.getElementById("description").value.trim();
+    let image = document.getElementById("image").files[0];
+
+    if(name === "" || location === "" || description === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    let complaintId = Math.floor(1000 + Math.random() * 9000);
+
+    try{
+
+        if(image){
+
+            if(image.size > 500000){
+                alert("Please upload image below 500KB");
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = async function(){
+
+                try{
+
+                    const docRef = await addDoc(
+                        collection(db, "complaints"),
+                        {
+                            complaintId: complaintId,
+                            name: name,
+                            issue: issue,
+                            location: location,
+                            description: description,
+                            image: reader.result,
+                            status: "Pending",
+                            date: new Date().toLocaleString()
+                        }
+                    );
+
+                    alert(
+                        "Complaint Submitted Successfully!\nComplaint ID: "
+                        + complaintId
+                    );
+
+                    document.getElementById("name").value = "";
+                    document.getElementById("location").value = "";
+                    document.getElementById("description").value = "";
+                    document.getElementById("image").value = "";
+                    document.getElementById("issue").selectedIndex = 0;
+
+                }
+                catch(error){
+                    console.error(error);
+                    alert(error.message);
+                }
+            };
+
+            reader.readAsDataURL(image);
+
+        }
+        else{
+
+            await addDoc(
+                collection(db, "complaints"),
+                {
+                    complaintId: complaintId,
+                    name: name,
+                    issue: issue,
+                    location: location,
+                    description: description,
+                    status: "Pending",
+                    date: new Date().toLocaleString()
+                }
+            );
+
+            alert(
+                "Complaint Submitted Successfully!\nComplaint ID: "
+                + complaintId
+            );
+
+            document.getElementById("name").value = "";
+            document.getElementById("location").value = "";
+            document.getElementById("description").value = "";
+            document.getElementById("issue").selectedIndex = 0;
+        }
+
+    }
+    catch(error){
+        console.error(error);
+        alert(error.message);
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Status</title>
+    <style>
+         body{
+             background-color: #f4f4f4;
+             text-align: center;
+        }
+        header{
+            text-align: center;
+            background-color: rgb(134, 189, 244);
+            padding: 10px;
+            color: white;
+        }
+        .container{
+    width: 600px;
+    margin: 40px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+input{
+     width: 30%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button{
+            background-color: rgb(66, 66, 253);
+            padding: 10px;
+            margin: 15px;
+            border-radius: 5px;
+            color: white;
+            width: 200px;
+        }
+         .status{
+            width: 600px;
+            background:#e9f7ef;
+             margin: 40px auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        footer{
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: 150px;
+        }
+    </style>
+</head>
+<body>
+     <header>
+    <h1>Track Issue Status</h1>
+    </header>
+    <div class="container">
+        <label>Complaint ID</label>
+        <input type="number" id="complaintId" placeholder="Enter Complaint ID">
+<br>
+        <button onclick="trackStatus()">Check Status</button>
+ </div>
+        <div class="status">
+            <h3 id="result">Enter a Complaint ID and click Check Status</h3>
+        </div>
+   
+    <a href="index.html">
+    <button type="button">Back to Home</button>
+</a>
+    <footer>
+    <p>© 2026 Civic Issue Reporting System</p>
+</footer>
+<script>
+function trackStatus(){
+
+    let id = document.getElementById("complaintId").value;
+
+    let complaints =
+    JSON.parse(localStorage.getItem("complaints")) || [];
+
+    if(id < 1 || id > complaints.length){
+        document.getElementById("result").innerHTML =
+        "Complaint Not Found";
+        return;
+    }
+
+    let complaint = complaints[id - 1];
+
+   document.getElementById("result").innerHTML =
+"Complaint ID: " + id +
+"<br>Issue: " + complaint.issue +
+"<br>Location: " + complaint.location +
+"<br>Status: " + complaint.status +
+"<br>Date: " + complaint.date;
+}
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCYB8R5Lu6upj62-L_tv1-1p30eGdSMe-k",
+  authDomain: "civic-issue-reporting-sy-43eba.firebaseapp.com",
+  projectId: "civic-issue-reporting-sy-43eba",
+  storageBucket: "civic-issue-reporting-sy-43eba.firebasestorage.app",
+  messagingSenderId: "572406117908",
+  appId: "1:572406117908:web:e0c33333c32e7649d01901",
+  measurementId: "G-PLHY6M7FC0"
+};
+
+const app = initializeApp(firebaseConfig);
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <style>
+    body{
+        background-color: #f4f4f4;
+    }
+     header{
+            text-align: center;
+            background-color: rgb(134, 189, 244);
+            padding: 10px;
+            color: white;
+        }
+        .login{
+              width: 600px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    text-align: center;
+    
+        }
+        button{
+            background-color: rgb(66, 66, 253);
+            padding: 10px;
+            margin: 15px;
+            border-radius: 5px;
+            color: white;
+            width: 200px;
+        }
+                input{
+                    width: 40%;
+                    padding: 2%;
+            margin:10px 0;
+            border:1px solid #ccc;
+            border-radius:5px;
+        }
+             p{
+            text-align:center;
+        }
+         footer{
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            margin-top: 150px;
+        }
+
+</style>
+</head>
+<body>
+     <header>
+        <h1>User Registration</h1>
+     </header>
+    <div class="login">
+        <label>Name:</label>
+        <input type="text" id="name" placeholder="Enter the Name"><br><br>
+
+        <label>Email:</label>
+    <input type="email" id="email" placeholder="Enter Email"><br><br>
+
+    <label>Password:</label>
+    <input type="password" id="password" placeholder="Password"><br><br>
+
+    <label>Confirm Password:</label>
+    <input type="password" id="confirmPassword" placeholder="Confirm Password"><br><br>
+    
+    <button onclick="registerUser()">Register</button><br>
+
+    <p>Already have an account? 
+        <a href="login.html"> Login</a></Register></p>
+    </div>
+    <footer>
+        <p>© 2026 Civic Issue Reporting System</p>
+    </footer>
+   <script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+import {
+    getAuth,
+    createUserWithEmailAndPassword
+}
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    doc,
+    setDoc
+}
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCYB8R5Lu6upj62-L_tv1-1p30eGdSMe-k",
+  authDomain: "civic-issue-reporting-sy-43eba.firebaseapp.com",
+  projectId: "civic-issue-reporting-sy-43eba",
+  storageBucket: "civic-issue-reporting-sy-43eba.firebasestorage.app",
+  messagingSenderId: "572406117908",
+  appId: "1:572406117908:web:e0c33333c32e7649d01901",
+  measurementId: "G-PLHY6M7FC0"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.registerUser = async function(){
+
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let password = document.getElementById("password").value;
+    let confirmPassword = document.getElementById("confirmPassword").value;
+
+    if(name === "" || email === "" || password === "" || confirmPassword === ""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    if(password !== confirmPassword){
+        alert("Passwords do not match");
+        return;
+    }
+
+    try{
+
+        const userCredential =
+        await createUserWithEmailAndPassword(auth, email, password);
+
+        await setDoc(doc(db, "users", userCredential.user.uid), {
+            name: name,
+            email: email,
+            registeredDate: new Date().toLocaleString()
+        });
+
+        alert("Registration Successful");
+
+        window.location.href = "login.html";
+
+    }
+    catch(error){
+
+        alert(error.message);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

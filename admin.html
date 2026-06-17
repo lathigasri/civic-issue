@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+</head>
+<style>
+    body{
+        background-color: #f4f4f4;
+    }
+     header{
+            text-align: center;
+            background-color: rgb(134, 189, 244);
+            padding: 10px;
+            color: white;
+        }
+        .login{
+              width: 600px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    text-align: center;
+        }
+        button{
+            background-color: rgb(66, 66, 253);
+            padding: 10px;
+            margin: 15px;
+            border-radius: 5px;
+            color: white;
+            width: 200px;
+        }
+                input{
+                    width: 40%;
+                    padding: 2%;
+            margin:10px 0;
+            border:1px solid #ccc;
+            border-radius:5px;
+        }
+             p{
+            text-align:center;
+        }
+         footer{
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            margin-top: 200px;
+        }
+
+</style>
+<body>
+    <header>
+        <h1>Admin Login</h1>
+    </header>
+    <div class="login">
+        <label>Email:</label>
+    <input type="email" id="username" placeholder="Enter Email"><br><br>
+
+    <label>Password:</label>
+    <input type="password" id="password" placeholder="Enter Password"><br><br>
+
+    <button onclick="adminLogin()">Login</button><br>
+     <a href="index.html">
+    <button type="button">Back to Home</button>
+</a>
+    </div>
+    <footer>
+        <p>© 2026 Civic Issue Reporting System</p>
+    </footer>
+
+    <script>
+        function adminLogin(){
+
+    let username = document.getElementById("username").value;
+    let password = document.getElementById("password").value;
+
+    if(username === "admin" && password === "1234"){
+
+        localStorage.setItem("adminLoggedIn","true");
+        alert("Login Successful");
+
+        window.location.href = "admindash.html";
+    }
+    else{
+        alert("Invalid Admin Credentials");
+    }
+}
+
+    </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCYB8R5Lu6upj62-L_tv1-1p30eGdSMe-k",
+  authDomain: "civic-issue-reporting-sy-43eba.firebaseapp.com",
+  projectId: "civic-issue-reporting-sy-43eba",
+  storageBucket: "civic-issue-reporting-sy-43eba.firebasestorage.app",
+  messagingSenderId: "572406117908",
+  appId: "1:572406117908:web:e0c33333c32e7649d01901",
+  measurementId: "G-PLHY6M7FC0"
+};
+
+const app = initializeApp(firebaseConfig);
+</script>
+</body>
+</html>
