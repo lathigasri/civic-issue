@@ -74,32 +74,19 @@ input{
     <footer>
     <p>© 2026 Civic Issue Reporting System</p>
 </footer>
-<script>
-function trackStatus(){
-
-    let id = document.getElementById("complaintId").value;
-
-    let complaints =
-    JSON.parse(localStorage.getItem("complaints")) || [];
-
-    if(id < 1 || id > complaints.length){
-        document.getElementById("result").innerHTML =
-        "Complaint Not Found";
-        return;
-    }
-
-    let complaint = complaints[id - 1];
-
-   document.getElementById("result").innerHTML =
-"Complaint ID: " + id +
-"<br>Issue: " + complaint.issue +
-"<br>Location: " + complaint.location +
-"<br>Status: " + complaint.status +
-"<br>Date: " + complaint.date;
-}
-</script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs
+}
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCYB8R5Lu6upj62-L_tv1-1p30eGdSMe-k",
@@ -112,6 +99,80 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.trackStatus = async function(){
+
+    let complaintId =
+    Number(document.getElementById("complaintId").value);
+
+    if(!complaintId){
+
+        alert("Please Enter Complaint ID");
+        return;
+
+    }
+
+    try{
+
+        const q = query(
+            collection(db, "complaints"),
+            where("complaintId", "==", complaintId)
+        );
+
+        const querySnapshot = await getDocs(q);
+
+        if(querySnapshot.empty){
+
+            document.getElementById("result").innerHTML =
+            "Complaint Not Found";
+
+            return;
+
+        }
+
+        querySnapshot.forEach((doc) => {
+
+            let complaint = doc.data();
+
+            document.getElementById("result").innerHTML =
+            `
+            Complaint ID: ${complaint.complaintId}
+            <br><br>
+            Issue: ${complaint.issue}
+            <br><br>
+            Location: ${complaint.location}
+            <br><br>
+            Description: ${complaint.description}
+            <br><br>
+            Status: ${complaint.status}
+            <br><br>
+            Date: ${complaint.date}
+            `;
+
+            if(complaint.image){
+
+                document.getElementById("result").innerHTML +=
+                `
+                <br><br>
+                <img src="${complaint.image}"
+                     width="250"
+                     style="border-radius:10px;">
+                `;
+            }
+
+        });
+
+    }
+    catch(error){
+
+        console.error(error);
+        alert(error.message);
+
+    }
+
+}
+
 </script>
 </body>
 </html>

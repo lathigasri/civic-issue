@@ -91,7 +91,7 @@
         <p>© 2026 Civic Issue Reporting System</p>
     </footer>
 
-   <script type="module">
+  <script type="module">
 
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
@@ -102,7 +102,6 @@ import {
     addDoc
 }
 from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
-
 
 const firebaseConfig = {
   apiKey: "AIzaSyCYB8R5Lu6upj62-L_tv1-1p30eGdSMe-k",
@@ -130,72 +129,34 @@ window.submitIssue = async function(){
         return;
     }
 
-    let complaintId = Math.floor(1000 + Math.random() * 9000);
+    if(!image){
+        alert("Please upload an image");
+        return;
+    }
 
-    try{
+    if(image.size > 500000){
+        alert("Please upload an image smaller than 500KB");
+        return;
+    }
 
-        if(image){
+    let complaintId = Math.floor(100000 + Math.random() * 900000);
 
-            if(image.size > 500000){
-                alert("Please upload image below 500KB");
-                return;
-            }
+    const reader = new FileReader();
 
-            const reader = new FileReader();
+    reader.onload = async function(){
 
-            reader.onload = async function(){
+        try{
 
-                try{
-
-                    const docRef = await addDoc(
-                        collection(db, "complaints"),
-                        {
-                            complaintId: complaintId,
-                            name: name,
-                            issue: issue,
-                            location: location,
-                            description: description,
-                            image: reader.result,
-                            status: "Pending",
-                            date: new Date().toLocaleString()
-                        }
-                    );
-
-                    alert(
-                        "Complaint Submitted Successfully!\nComplaint ID: "
-                        + complaintId
-                    );
-
-                    document.getElementById("name").value = "";
-                    document.getElementById("location").value = "";
-                    document.getElementById("description").value = "";
-                    document.getElementById("image").value = "";
-                    document.getElementById("issue").selectedIndex = 0;
-
-                }
-                catch(error){
-                    console.error(error);
-                    alert(error.message);
-                }
-            };
-
-            reader.readAsDataURL(image);
-
-        }
-        else{
-
-            await addDoc(
-                collection(db, "complaints"),
-                {
-                    complaintId: complaintId,
-                    name: name,
-                    issue: issue,
-                    location: location,
-                    description: description,
-                    status: "Pending",
-                    date: new Date().toLocaleString()
-                }
-            );
+            await addDoc(collection(db, "complaints"), {
+                complaintId: complaintId,
+                name: name,
+                issue: issue,
+                location: location,
+                description: description,
+                image: reader.result,
+                status: "Pending",
+                date: new Date().toLocaleString()
+            });
 
             alert(
                 "Complaint Submitted Successfully!\nComplaint ID: "
@@ -205,15 +166,21 @@ window.submitIssue = async function(){
             document.getElementById("name").value = "";
             document.getElementById("location").value = "";
             document.getElementById("description").value = "";
+            document.getElementById("image").value = "";
             document.getElementById("issue").selectedIndex = 0;
-        }
 
-    }
-    catch(error){
-        console.error(error);
-        alert(error.message);
-    }
+        }
+        catch(error){
+
+            console.error(error);
+            alert("Error: " + error.message);
+
+        }
+    };
+
+    reader.readAsDataURL(image);
 }
+
 </script>
 </body>
 </html>
